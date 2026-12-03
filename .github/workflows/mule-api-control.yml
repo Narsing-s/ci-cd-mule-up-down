@@ -683,3 +683,11 @@ jobs:
 
           echo "Machine-readable analytics published to $path"
           cat control-result.json
+
+          history_path="control-results/${{ inputs.environment }}/history/run-${GITHUB_RUN_ID}.json"
+          gh api --method PUT "repos/${GITHUB_REPOSITORY}/contents/${history_path}" \
+            -f message="chore: archive MuleSoft control run ${GITHUB_RUN_ID}" \
+            -f content="$encoded" \
+            -f branch="${{ github.ref_name }}" >/dev/null
+
+          echo "Immutable run history published to $history_path"
