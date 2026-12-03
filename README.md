@@ -213,3 +213,26 @@ This project is an operational control workflow, not a deployment pipeline.
 It is designed for teams that need a simple, transparent and free way to start or stop existing CloudHub 2.0 applications from a controlled GitHub Actions UI.
 
 No central database or hosted credential service is required.
+
+## Community and contributions
+
+Contributions are welcome from MuleSoft developers, platform engineers, and GitHub Actions contributors.
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+- Use the issue templates to report a reproducible bug or propose an improvement.
+- Read the [Code of Conduct](CODE_OF_CONDUCT.md) and [Security Policy](SECURITY.md).
+- Browse open issues labelled `good first issue` or `help wanted` to find a starting point.
+
+### Help this project grow
+
+If this toolkit is useful to you, please consider:
+- Giving the repository a **Star** so other MuleSoft developers can discover it.
+- Watching the repository for releases and improvements.
+- Sharing your experience, use cases, and constructive feedback.
+- Contributing documentation, tests, workflow improvements, or bug fixes.
+
+Stars and feedback are voluntary; please do not post credentials, tokens, customer information, or private environment details.
+
+### Project boundaries
+
+This project controls the start/stop state of existing CloudHub 2.0 applications. It does not deploy new application artifacts. Contributions should preserve the bring-your-own-credentials security model and avoid introducing secrets or a hosted credential service.
