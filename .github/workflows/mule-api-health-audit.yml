@@ -1,0 +1,210 @@
+name: MuleSoft CloudHub 2.0 Health Audit
+
+run-name: "MuleSoft Health Audit — ${ inputs.environment }"
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Anypoint/GitHub Environment to inspect"
+        required: true
+        type: choice
+        options:
+          - dev
+          - qa
+          - sandbox
+          - design
+          - prod
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mule-health-audit-${ inputs.environment }
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: "Read-only audit — ${ inputs.environment }"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${ inputs.environment }
+    env:
+      ANYPOINT_CLIENT_ID: ${ secrets.ANYPOINT_CLIENT_ID }
+      ANYPOINT_CLIENT_SECRET: ${ secrets.ANYPOINT_CLIENT_SECRET }
+      ANYPOINT_ORG: ${ secrets.ANYPOINT_ORG_ID }
+      ANYPOINT_HOST: anypoint.mulesoft.com
+      TARGET_ENVIRONMENT: ${ inputs.environment }
+
+    steps:
+      - name: Validate required credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in ANYPOINT_CLIENT_ID ANYPOINT_CLIENT_SECRET ANYPOINT_ORG; do
+            if [ -z "$${!name:-}" ]; then
+              echo "::error::Missing GitHub Environment secret/value: $name"
+              exit 1
+            fi
+          done
+          echo "Read-only audit request validated for $TARGET_ENVIRONMENT."
+
+      - name: Install Anypoint CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --global anypoint-cli-v4-public
+          anypoint-cli-v4 --version
+
+      - name: Verify Anypoint authentication and resolve environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          response="$(curl --silent --show-error --write-out '\n%{http_code}' \
+            --request POST "https://anypoint.mulesoft.com/accounts/api/v2/oauth2/token" \
+            --header "Content-Type: application/x-www-form-urlencoded" \
+            --data-urlencode "grant_type=client_credentials" \
+            --data-urlencode "client_id=$ANYPOINT_CLIENT_ID" \
+            --data-urlencode "client_secret=$ANYPOINT_CLIENT_SECRET")"
+          status="$(printf '%s\n' "$response" | tail -n 1)"
+          body="$(printf '%s\n' "$response" | sed '$d')"
+          if [ "$status" != "200" ]; then
+            echo "::error::Anypoint authentication failed (HTTP $status). Check selected Environment secrets and Connected App permissions."
+            exit 1
+          fi
+          token="$(printf '%s' "$body" | jq -r '.access_token // empty')"
+          test -n "$token" || { echo "::error::Anypoint returned no access token."; exit 1; }
+
+          env -u ANYPOINT_ENV anypoint-cli-v4 account:environment:list --output json > /tmp/anypoint-environments.json
+          python3 - "$GITHUB_ENV" "$TARGET_ENVIRONMENT" /tmp/anypoint-environments.json <<'PY'
+          import json, sys
+          github_env, requested, path = sys.argv[1:]
+          with open(path, encoding="utf-8") as source:
+              data = json.load(source)
+          names, seen = [], set()
+          def walk(value):
+              if isinstance(value, dict):
+                  yield value
+                  for child in value.values():
+                      yield from walk(child)
+              elif isinstance(value, list):
+                  for child in value:
+                      yield from walk(child)
+          for item in walk(data):
+              for key in ("name", "environmentName"):
+                  value = item.get(key)
+                  if value:
+                      name = str(value).strip()
+                      if name and name.lower() not in seen:
+                          seen.add(name.lower())
+                          names.append(name)
+          matches = [name for name in names if name.lower() == requested.lower()]
+          if not matches:
+              print("::error::Requested Anypoint environment was not found: " + requested)
+              print("Visible environments: " + ", ".join(names))
+              raise SystemExit(2)
+          with open(github_env, "a", encoding="utf-8") as target:
+              target.write("ANYPOINT_ENV=" + matches[0] + "\n")
+          print("Resolved selected Anypoint environment: " + matches[0])
+          PY
+
+      - name: Collect read-only application inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          anypoint-cli-v4 runtime-mgr:application:list --output json > /tmp/mule-applications.json
+          test -s /tmp/mule-applications.json
+          python3 - /tmp/mule-applications.json > /tmp/mule-app-ids.txt <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as source:
+              payload = json.load(source)
+          found, seen = [], set()
+          def walk(value):
+              if isinstance(value, dict):
+                  yield value
+                  for child in value.values():
+                      yield from walk(child)
+              elif isinstance(value, list):
+                  for child in value:
+                      yield from walk(child)
+          for item in walk(payload):
+              app_id = item.get("id")
+              name = item.get("name") or item.get("applicationName")
+              if app_id and name:
+                  pair = (str(name), str(app_id))
+                  if pair not in seen:
+                      seen.add(pair)
+                      found.append(pair)
+          for name, app_id in sorted(found):
+              print(name.replace("|", " "), app_id, sep="|")
+          if not found:
+              print("::notice::No applications were returned for the selected environment.")
+          PY
+
+      - name: Inspect application desired and deployment states
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import concurrent.futures, json, os, subprocess, time
+          from pathlib import Path
+
+          rows = []
+          for line in Path("/tmp/mule-app-ids.txt").read_text(encoding="utf-8").splitlines():
+              parts = line.split("|", 1)
+              if len(parts) == 2:
+                  rows.append(parts)
+
+          def collect(value, key_name, output):
+              if isinstance(value, dict):
+                  for key, child in value.items():
+                      if key.lower() == key_name.lower() and child is not None:
+                          output.append(str(child).strip().upper())
+                      collect(child, key_name, output)
+              elif isinstance(value, list):
+                  for child in value:
+                      collect(child, key_name, output)
+
+          def inspect(row):
+              name, app_id = row
+              try:
+                  proc = subprocess.run(
+                      ["anypoint-cli-v4", "runtime-mgr:application:describe", app_id, "--output", "json"],
+                      capture_output=True, text=True, timeout=90, check=False
+                  )
+                  if proc.returncode:
+                      return {"name": name, "id": app_id, "desired": "UNKNOWN", "deployment": "UNKNOWN", "result": "INSPECTION_FAILED"}
+                  payload = json.loads(proc.stdout)
+                  desired, states = [], []
+                  collect(payload, "desiredState", desired)
+                  for key in ("status", "deploymentStatus", "state"):
+                      collect(payload, key, states)
+                  deployment = next((x for x in states if x in {"APPLIED", "APPLYING", "FAILED", "DELETED"}), "UNKNOWN")
+                  wanted = desired[0] if desired else "UNKNOWN"
+                  result = "RUNNING" if wanted == "STARTED" and deployment == "APPLIED" else "REVIEW"
+                  return {"name": name, "id": app_id, "desired": wanted, "deployment": deployment, "result": result}
+              except Exception as exc:
+                  return {"name": name, "id": app_id, "desired": "UNKNOWN", "deployment": "UNKNOWN", "result": "INSPECTION_FAILED", "detail": str(exc)[:200]}
+
+          with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+              results = list(pool.map(inspect, rows))
+          summary = {
+              "total": len(results),
+              "running": sum(x["result"] == "RUNNING" for x in results),
+              "review": sum(x["result"] == "REVIEW" for x in results),
+              "inspection_failed": sum(x["result"] == "INSPECTION_FAILED" for x in results),
+          }
+          report_path = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          with report_path.open("a", encoding="utf-8") as report:
+              report.write("# MuleSoft CloudHub 2.0 Read-only Health Audit\n\n")
+              report.write(f"**Environment:** {os.environ['ANYPOINT_ENV']}  \n")
+              report.write(f"**Generated:** {time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime())}\n\n")
+              report.write("| Metric | Count |\n|---|---:|\n")
+              for key, value in summary.items():
+                  report.write(f"| {key.replace('_', ' ').title()} | {value} |\n")
+              report.write("\n| Application | ID | Desired state | Deployment state | Audit result |\n|---|---|---|---|---|\n")
+              for item in results:
+                  report.write("| " + " | ".join(str(item.get(k, "")).replace("|", " ") for k in ("name", "id", "desired", "deployment", "result")) + " |\n")
+          print(json.dumps(summary, indent=2))
+          PY
+          echo "Read-only audit completed. No start, stop, deploy, or configuration mutation commands were executed."
