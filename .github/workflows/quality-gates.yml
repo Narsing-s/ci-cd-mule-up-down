@@ -31,4 +31,8 @@ jobs:
         run: python3 scripts/validate_project.py
 
       - name: Validate workflow YAML syntax
-        run: ruby -e 'require "yaml"; ARGV.each { |path| YAML.load_file(path, aliases: true); puts "PASS: #{path}" }' .github/workflows/mule-api-control.yml .github/workflows/quality-gates.yml .github/workflows/mule-api-health-audit.yml
+        run: |
+          ruby -e 'require "yaml"; ARGV.each { |path| YAML.load_file(path, aliases: true); puts "PASS: #{path}" }' \
+            .github/workflows/mule-api-control.yml \
+            .github/workflows/quality-gates.yml \
+            .github/workflows/mule-api-health-audit.yml
