@@ -1,6 +1,6 @@
 name: MuleSoft CloudHub 2.0 Health Audit
 
-run-name: "MuleSoft Health Audit — ${ inputs.environment }"
+run-name: "MuleSoft Health Audit — ${{ inputs.environment }}"
 
 on:
   workflow_dispatch:
@@ -20,21 +20,21 @@ permissions:
   contents: read
 
 concurrency:
-  group: mule-health-audit-${ inputs.environment }
+  group: mule-health-audit-${{ inputs.environment }}
   cancel-in-progress: false
 
 jobs:
   audit:
-    name: "Read-only audit — ${ inputs.environment }"
+    name: "Read-only audit — ${{ inputs.environment }}"
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment: ${ inputs.environment }
+    environment: ${{ inputs.environment }}
     env:
-      ANYPOINT_CLIENT_ID: ${ secrets.ANYPOINT_CLIENT_ID }
-      ANYPOINT_CLIENT_SECRET: ${ secrets.ANYPOINT_CLIENT_SECRET }
-      ANYPOINT_ORG: ${ secrets.ANYPOINT_ORG_ID }
+      ANYPOINT_CLIENT_ID: ${{ secrets.ANYPOINT_CLIENT_ID }}
+      ANYPOINT_CLIENT_SECRET: ${{ secrets.ANYPOINT_CLIENT_SECRET }}
+      ANYPOINT_ORG: ${{ secrets.ANYPOINT_ORG_ID }}
       ANYPOINT_HOST: anypoint.mulesoft.com
-      TARGET_ENVIRONMENT: ${ inputs.environment }
+      TARGET_ENVIRONMENT: ${{ inputs.environment }}
 
     steps:
       - name: Validate required credentials
@@ -42,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           for name in ANYPOINT_CLIENT_ID ANYPOINT_CLIENT_SECRET ANYPOINT_ORG; do
-            if [ -z "$${!name:-}" ]; then
+            if [ -z "${!name:-}" ]; then
               echo "::error::Missing GitHub Environment secret/value: $name"
               exit 1
             fi
