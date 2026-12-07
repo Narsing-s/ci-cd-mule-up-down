@@ -691,3 +691,110 @@ jobs:
             -f branch="${{ github.ref_name }}" >/dev/null
 
           echo "Immutable run history published to $history_path"
+
+      - name: Email execution report
+        if: always()
+        shell: bash
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          NOTIFICATION_EMAIL: ${{ secrets.NOTIFICATION_EMAIL }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          JOB_STATUS: ${{ job.status }}
+          REQUESTED_ACTION: ${{ inputs.action }}
+          REQUESTED_SCOPE: ${{ inputs.scope }}
+          REQUESTED_ENVIRONMENT: ${{ inputs.environment }}
+          REQUESTED_APPLICATION: ${{ inputs.application }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_ID: ${{ github.run_id }}
+          ACTOR: ${{ github.actor }}
+          EXECUTE_AT: ${{ inputs.execute_at }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, html, smtplib, ssl
+          from datetime import datetime
+          from email.message import EmailMessage
+          from pathlib import Path
+
+          required = ["SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD"]
+          missing = [key for key in required if not os.environ.get(key)]
+          recipient = os.environ.get("MAIL_TO") or os.environ.get("NOTIFICATION_EMAIL")
+          if not recipient:
+              missing.append("MAIL_TO (or NOTIFICATION_EMAIL)")
+          if missing:
+              print("::notice::Email notification skipped. Configure GitHub Environment secrets: " + ", ".join(missing))
+              raise SystemExit(0)
+
+          action = os.environ.get("REQUESTED_ACTION", "unknown").upper()
+          environment = os.environ.get("REQUESTED_ENVIRONMENT", "unknown").upper()
+          status = os.environ.get("JOB_STATUS", "unknown").upper()
+          scope = os.environ.get("REQUESTED_SCOPE", "unknown")
+          application = os.environ.get("REQUESTED_APPLICATION", "").strip() or ("ALL applications" if scope == "bulk" else "Not resolved")
+          actor = os.environ.get("ACTOR", "unknown")
+          run_url = os.environ.get("RUN_URL", "")
+          rows = []
+          path = Path("control-status.txt")
+          if path.exists():
+              for line in path.read_text(encoding="utf-8").splitlines():
+                  parts = line.split("|", 3)
+                  if len(parts) == 4:
+                      rows.append(parts)
+
+          successful = sum(row[3].upper() == "SUCCESS" for row in rows)
+          failed = sum(row[3].upper() != "SUCCESS" for row in rows)
+          generated = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %Z")
+          esc = lambda value: html.escape(str(value))
+          table_rows = "".join(
+              "<tr><td>" + "</td><td>".join(esc(v) for v in row) + "</td></tr>"
+              for row in rows
+          )
+          if not table_rows:
+              table_rows = '<tr><td colspan="4">No per-API result was produced. Check the workflow logs for validation or authentication failures.</td></tr>'
+
+          subject = f"MuleSoft {action} | {environment} | {status} | Run #{os.environ.get('RUN_NUMBER', '')}"
+          body = f"""<html><body style="font-family:Arial,sans-serif;color:#202938">
+          <h2>MuleSoft API {esc(action)} execution report</h2>
+          <p><b>Workflow status:</b> {esc(status)}<br>
+          <b>Environment:</b> {esc(environment)}<br>
+          <b>Operation:</b> {esc(action)}<br>
+          <b>Scope:</b> {esc(scope)}<br>
+          <b>Requested application(s):</b> {esc(application)}<br>
+          <b>Executed by:</b> {esc(actor)}<br>
+          <b>Execution report generated:</b> {esc(generated)}<br>
+          <b>Run:</b> <a href="{esc(run_url)}">GitHub Actions run #{esc(os.environ.get('RUN_NUMBER', ''))}</a></p>
+          <h3>API results</h3>
+          <p>Total: {len(rows)} &nbsp; | &nbsp; Success: {successful} &nbsp; | &nbsp; Failed: {failed}</p>
+          <table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse">
+          <thead><tr><th>API / Application</th><th>Application ID</th><th>Final state</th><th>Result</th></tr></thead>
+          <tbody>{table_rows}</tbody></table>
+          <p style="color:#667085;font-size:12px">Automated notification from MuleSoft CI/CD Up-Down.</p>
+          </body></html>"""
+
+          message = EmailMessage()
+          message["Subject"] = subject
+          message["From"] = os.environ.get("MAIL_FROM") or os.environ["SMTP_USERNAME"]
+          message["To"] = recipient
+          message.set_content(f"MuleSoft {action} on {environment}: {status}. APIs processed: {len(rows)}. Success: {successful}. Failed: {failed}. Workflow: {run_url}")
+          message.add_alternative(body, subtype="html")
+
+          host = os.environ["SMTP_HOST"]
+          port = int(os.environ.get("SMTP_PORT") or "587")
+          context = ssl.create_default_context()
+          if port == 465:
+              with smtplib.SMTP_SSL(host, port, context=context, timeout=30) as server:
+                  server.login(os.environ["SMTP_USERNAME"], os.environ["SMTP_PASSWORD"])
+                  server.send_message(message)
+          else:
+              with smtplib.SMTP(host, port, timeout=30) as server:
+                  server.ehlo()
+                  server.starttls(context=context)
+                  server.ehlo()
+                  server.login(os.environ["SMTP_USERNAME"], os.environ["SMTP_PASSWORD"])
+                  server.send_message(message)
+          print(f"::notice::Execution email sent to {recipient}.")
+          PY
