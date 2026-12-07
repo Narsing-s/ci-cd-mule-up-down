@@ -1,16 +1,16 @@
 {
-  "runId": 44905498571,
-  "runNumber": 71,
+  "runId": 47854902678,
+  "runNumber": 77,
   "repository": "Narsing-s/ci-cd-mule-up-down",
   "environment": "Sandbox",
   "requestedEnvironment": "sandbox",
   "action": "start",
   "scope": "bulk",
   "application": "",
-  "completedAt": "2026-11-21T12:48:00.961268+00:00",
+  "completedAt": "2026-12-07T15:56:16.160366+00:00",
   "summary": {
     "total": 6,
-    "success": 6,
+    "success": 4,
     "skipped": 0,
     "running": 0,
     "stopped": 0,
@@ -19,20 +19,14 @@
   },
   "applications": [
     {
-      "name": "policies-demo-api",
-      "id": "37dba007-f55f-4228-a9be-326d60f02377",
-      "status": "STARTED",
-      "result": "SUCCESS"
-    },
-    {
       "name": "maths-table",
       "id": "7e89b795-ad54-4aac-8df9-47a2bf0db1ea",
       "status": "STARTED",
       "result": "SUCCESS"
     },
     {
-      "name": "loan-scheduler",
-      "id": "749f6a85-13e3-4a12-b615-f98a4275052a",
+      "name": "policies-demo-api",
+      "id": "37dba007-f55f-4228-a9be-326d60f02377",
       "status": "STARTED",
       "result": "SUCCESS"
     },
@@ -49,10 +43,16 @@
       "result": "SUCCESS"
     },
     {
+      "name": "loan-scheduler",
+      "id": "749f6a85-13e3-4a12-b615-f98a4275052a",
+      "status": "STARTED/FAILED",
+      "result": "FAILED"
+    },
+    {
       "name": "calculator-api",
       "id": "26ba875f-1959-451f-bcb2-ff66001276c6",
-      "status": "STARTED",
-      "result": "SUCCESS"
+      "status": "STARTED/FAILED",
+      "result": "FAILED"
     }
   ]
 }
