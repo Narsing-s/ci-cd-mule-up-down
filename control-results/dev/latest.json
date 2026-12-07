@@ -1,19 +1,19 @@
 {
-  "runId": 47856319099,
-  "runNumber": 78,
+  "runId": 47856768051,
+  "runNumber": 79,
   "repository": "Narsing-s/ci-cd-mule-up-down",
   "environment": "dev",
   "requestedEnvironment": "dev",
-  "action": "stop",
+  "action": "start",
   "scope": "bulk",
   "application": "",
-  "completedAt": "2026-12-07T15:38:07.133192+00:00",
+  "completedAt": "2026-12-07T16:05:19.824458+00:00",
   "summary": {
     "total": 4,
-    "success": 4,
+    "success": 0,
     "skipped": 0,
     "running": 0,
-    "stopped": 4,
+    "stopped": 0,
     "notRunning": 4,
     "unknown": 0
   },
@@ -21,26 +21,26 @@
     {
       "name": "dream-bank-sapi",
       "id": "a292a0e1-d354-4845-bdb9-13bbedac3c91",
-      "status": "STOPPED",
-      "result": "SUCCESS"
-    },
-    {
-      "name": "universal-banking-birthday-wishes",
-      "id": "ddb5d1e9-61c0-4b83-8e51-44ed65dc7394",
-      "status": "STOPPED",
-      "result": "SUCCESS"
-    },
-    {
-      "name": "monthly-bank-satement-generate-api",
-      "id": "97b57bfa-4f64-4d0a-8ac9-5ac134e93469",
-      "status": "STOPPED",
-      "result": "SUCCESS"
+      "status": "STARTED/FAILED",
+      "result": "FAILED"
     },
     {
       "name": "integration-with-ai-api",
       "id": "fab6223a-3d0d-4d5b-8e8e-b87a116bae77",
-      "status": "STOPPED",
-      "result": "SUCCESS"
+      "status": "STARTED/FAILED",
+      "result": "FAILED"
+    },
+    {
+      "name": "universal-banking-birthday-wishes",
+      "id": "ddb5d1e9-61c0-4b83-8e51-44ed65dc7394",
+      "status": "STARTED/FAILED",
+      "result": "FAILED"
+    },
+    {
+      "name": "monthly-bank-satement-generate-api",
+      "id": "97b57bfa-4f64-4d0a-8ac9-5ac134e93469",
+      "status": "STARTED/FAILED",
+      "result": "FAILED"
     }
   ]
 }
