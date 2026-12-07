@@ -19,7 +19,7 @@ Manage individual MuleSoft applications or perform environment-wide operations f
   <img src="https://img.shields.io/badge/GitHub_Actions-Automation-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions"/>
 </a>
 <a href="https://github.com/Narsing-s/ci-cd-mule-up-down/blob/main/LICENSE">
-  <img src="https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge" alt="MIT License"/>
+  <img src="https://img.shields.io/badge/License-Apache--2.0-16A34A?style=for-the-badge" alt="Apache License 2.0"/>
 </a>
 <a href="https://github.com/Narsing-s/ci-cd-mule-up-down">
   <img src="https://img.shields.io/badge/Platform-CloudHub%202.0-00A1E0?style=for-the-badge" alt="CloudHub 2.0"/>
@@ -308,7 +308,7 @@ If this project is useful, consider giving it a ⭐, sharing it with the MuleSof
 
 ## 📄 License
 
-Distributed under the [MIT License](LICENSE).
+Distributed under the [Apache License, Version 2.0](LICENSE) (`Apache-2.0`). Commercial and organizational use, modification, and redistribution are permitted subject to the license terms. See the full license for the patent grant, notice, warranty disclaimer, and limitation of liability.
 
 ---
 
