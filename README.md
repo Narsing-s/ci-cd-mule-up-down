@@ -1,236 +1,323 @@
-# MuleSoft API Start / Stop Control
+<!--
+  MuleSoft API Start / Stop Control
+  Modern project README
+-->
 
-<p align="center">
-  <strong>Control your CloudHub 2.0 applications with GitHub Actions.</strong><br/>
-  Start, stop, verify, and receive execution reports — using your own Anypoint credentials.
-</p>
+<div align="center">
 
-<p align="center">
-  <a href="https://github.com/Narsing-s/ci-cd-mule-up-down/actions"><img src="https://img.shields.io/github/actions/workflow/status/Narsing-s/ci-cd-mule-up-down/mule-api-control.yml?branch=main&label=control%20workflow" alt="Control workflow status"></a>
-  <a href="https://github.com/Narsing-s/ci-cd-mule-up-down/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Narsing-s/ci-cd-mule-up-down" alt="MIT License"></a>
-  <a href="https://github.com/Narsing-s/ci-cd-mule-up-down"><img src="https://img.shields.io/github/stars/Narsing-s/ci-cd-mule-up-down?style=social" alt="GitHub stars"></a>
-</p>
+# ⚡ MuleSoft API Control Center
 
-> **Bring Your Own Credentials (BYOC):** fork or copy this project into your own GitHub repository and configure your own Anypoint Platform credentials. This upstream repository does not need or receive your MuleSoft credentials.
+### CloudHub 2.0 lifecycle operations. Simplified with GitHub Actions.
+
+**Start · Stop · Verify · Notify**
+
+Manage individual MuleSoft applications or perform environment-wide operations from one controlled workflow — with execution visibility and optional email reporting.
+
+<br/>
+
+<a href="https://github.com/Narsing-s/ci-cd-mule-up-down/actions">
+  <img src="https://img.shields.io/badge/GitHub_Actions-Automation-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions"/>
+</a>
+<a href="https://github.com/Narsing-s/ci-cd-mule-up-down/blob/main/LICENSE">
+  <img src="https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge" alt="MIT License"/>
+</a>
+<a href="https://github.com/Narsing-s/ci-cd-mule-up-down">
+  <img src="https://img.shields.io/badge/Platform-CloudHub%202.0-00A1E0?style=for-the-badge" alt="CloudHub 2.0"/>
+</a>
+<a href="https://github.com/Narsing-s/ci-cd-mule-up-down/stargazers">
+  <img src="https://img.shields.io/github/stars/Narsing-s/ci-cd-mule-up-down?style=for-the-badge&logo=github&label=Stars" alt="GitHub stars"/>
+</a>
+
+<br/><br/>
+
+<a href="https://github.com/Narsing-s/ci-cd-mule-up-down/fork"><strong>🍴 Fork this project</strong></a>
+&nbsp; · &nbsp;
+<a href="https://github.com/Narsing-s/ci-cd-mule-up-down/issues"><strong>🐛 Report an issue</strong></a>
+&nbsp; · &nbsp;
+<a href="https://github.com/Narsing-s/ci-cd-mule-up-down/actions"><strong>▶ Open Actions</strong></a>
+
+</div>
 
 ---
 
-## Overview
+## ✨ The idea
 
-A free, open-source GitHub Actions control plane for managing the runtime state of **existing MuleSoft CloudHub 2.0 applications**. Run operations manually from the GitHub Actions interface, select an environment, and review the result for each API.
+A lightweight **MuleSoft operations control center** built on GitHub Actions.
 
-### Highlights
+Instead of manually navigating through environments to manage application runtime state, select an operation, choose the target environment, and let the workflow execute and verify the requested action.
 
-- **Single API control** — start or stop one application, or provide a comma-separated list.
-- **Bulk environment control** — start or stop all discovered applications in the selected environment.
-- **Multiple environments** — Dev, QA, Sandbox, Design, and Production.
-- **State-aware execution** — checks current desired and deployment states before acting.
-- **Post-operation verification** — verifies the resulting application state.
-- **Parallel bulk processing** — processes applications concurrently.
-- **Per-API results** — reports application names, IDs, final states, and failures.
-- **Email notifications** — sends an HTML execution report after the control workflow completes, when SMTP settings are configured.
-- **Production safeguards** — supports GitHub Environment protection and required reviewers.
-- **Credential isolation** — each user manages their own secrets in their own GitHub repository.
+> **Your platform. Your credentials. Your control.**  
+> This project follows a Bring Your Own Credentials (BYOC) model. Fork it and configure your own Anypoint Platform access. The upstream repository does not receive your credentials.
 
-> This project manages the start/stop state of existing deployments. It does **not** deploy new application artifacts.
+## 🚀 Capability overview
 
-## How it works
-
-```text
-GitHub Actions — Run workflow
-          |
-          v
-Choose action, scope, and environment
-          |
-          v
-GitHub Environment secrets
-          |
-          v
-Authenticate with your Anypoint Platform
-          |
-          v
-Discover target CloudHub 2.0 applications
-          |
-          v
-Start / Stop + state verification
-          |
-          +------> Per-API execution summary
-          |
-          +------> Email report (SMTP configured)
-```
-
-## Quick start
-
-### 1. Fork the repository
-
-Fork this repository into your own GitHub account or organization:
-
-[**Fork ci-cd-mule-up-down**](https://github.com/Narsing-s/ci-cd-mule-up-down/fork)
-
-All operations and credentials will then run from your copy.
-
-### 2. Create GitHub Environments
-
-In your fork, open **Settings → Environments** and create the environments you use:
-
-```text
-dev
-qa
-sandbox
-design
-prod
-```
-
-You can configure only the environments you need, provided the workflow input and environment names remain aligned.
-
-### 3. Add Anypoint Platform secrets
-
-Create an Anypoint Platform Connected App with the permissions required for your intended operations. Add these as **GitHub Environment secrets** in each relevant environment:
-
-| Secret | Purpose |
+| Capability | What it gives you |
 |---|---|
-| `ANYPOINT_CLIENT_ID` | Connected App client ID |
-| `ANYPOINT_CLIENT_SECRET` | Connected App client secret |
-| `ANYPOINT_ORG_ID` | Anypoint organization ID |
+| 🎯 **Targeted control** | Start or stop a selected application, including comma-separated application targets. |
+| 🌐 **Bulk operations** | Start or stop all discovered applications in the selected environment. |
+| 🧭 **Environment selection** | Run operations for Dev, QA, Sandbox, Design, or Production. |
+| 🔍 **State awareness** | Check current desired and deployment states before and after an operation. |
+| ⚙️ **Concurrent processing** | Process multiple applications without waiting for each one sequentially. |
+| 📋 **Execution reporting** | Capture application names, IDs, final states, results, and failures. |
+| 📧 **Email notifications** | Send an HTML execution summary through configurable SMTP. |
+| 🛡️ **Production protection** | Use GitHub Environment approvals and required reviewers. |
+| 🔐 **Credential isolation** | Keep each user's Anypoint and SMTP credentials in their own GitHub settings. |
 
-Use separate credentials for different environments when appropriate. Follow least-privilege access.
+<details>
+<summary><strong>📌 Project boundary — what this workflow does</strong></summary>
 
-### 4. Run the workflow
+This project manages the runtime state of **existing CloudHub 2.0 deployments**. It does not build or deploy new application artifacts.
 
-Open **Actions → MuleSoft API Start / Stop Control → Run workflow**.
+</details>
 
-Choose the action, scope, and environment, then enter the confirmation value that matches the action.
+## 🧩 How the control flow works
 
-## Workflow inputs
+```mermaid
+flowchart TD
+    A([GitHub Actions]) --> B[Choose operation]
+    B --> C{Start or Stop}
+    C --> D[Choose scope]
+    D --> E{Application or Bulk}
+    E --> F[Select environment]
+    F --> G[Load GitHub Environment secrets]
+    G --> H[Authenticate with Anypoint Platform]
+    H --> I[Discover target applications]
+    I --> J[Execute lifecycle operation]
+    J --> K[Verify desired and deployment state]
+    K --> L[Build per-application results]
+    L --> M[Publish workflow summary]
+    L --> N[Send email report when SMTP is configured]
+```
 
-| Input | Values / purpose |
+## ⚡ Get started in minutes
+
+### Step 01 — Create your own copy
+
+<div align="center">
+
+<a href="https://github.com/Narsing-s/ci-cd-mule-up-down/fork">
+  <img src="https://img.shields.io/badge/FORK_REPOSITORY-181717?style=for-the-badge&logo=github&logoColor=white" alt="Fork repository"/>
+</a>
+
+</div>
+
+Fork this repository into your GitHub account or organization. Configure and run the workflow from your own copy.
+
+### Step 02 — Configure GitHub Environments
+
+Navigate to **Settings → Environments** and create the environments you need:
+
+<div align="center">
+
+| 🧪 Development | 🔎 Testing | 📦 Sandbox | 🧰 Design | 🔒 Production |
+|:---:|:---:|:---:|:---:|:---:|
+| `dev` | `qa` | `sandbox` | `design` | `prod` |
+
+</div>
+
+The environment names must match the workflow's available environment choices.
+
+### Step 03 — Add Anypoint credentials
+
+Create an Anypoint Platform Connected App with only the permissions needed for your operations. Add these as **GitHub Environment secrets**:
+
+| Secret name | Value |
 |---|---|
-| Action | `start` or `stop` |
-| Scope | `application` or `bulk` |
-| Environment | `dev`, `qa`, `sandbox`, `design`, or `prod` |
-| Application | Application name/ID; supports comma-separated targets for application scope |
-| Confirmation | `CONFIRM_START` or `CONFIRM_STOP`, matching the selected action |
+| `ANYPOINT_CLIENT_ID` | Your Connected App client ID |
+| `ANYPOINT_CLIENT_SECRET` | Your Connected App client secret |
+| `ANYPOINT_ORG_ID` | Your Anypoint organization ID |
 
-### Example: stop one API in QA
+Repeat for each environment that needs independent credentials.
 
-```text
-action      = stop
-scope       = application
-environment = qa
-application = customer-api
-confirm     = CONFIRM_STOP
+### Step 04 — Launch the control center
+
+1. Open the **Actions** tab in your fork.
+2. Select **MuleSoft API Start / Stop Control**.
+3. Click **Run workflow**.
+4. Select the action, scope, and environment.
+5. Enter the matching confirmation value.
+6. Run the workflow and inspect its execution summary.
+
+<a href="https://github.com/Narsing-s/ci-cd-mule-up-down/actions">
+  <img src="https://img.shields.io/badge/GO_TO_GITHUB_ACTIONS-Run%20your%20workflow-2F81F7?style=for-the-badge&logo=githubactions&logoColor=white" alt="Go to GitHub Actions"/>
+</a>
+
+## 🎛️ Operation reference
+
+| Input | Available values | Description |
+|---|---|---|
+| **Action** | `start` · `stop` | Desired application operation |
+| **Scope** | `application` · `bulk` | One or more named targets, or all discovered apps |
+| **Environment** | `dev` · `qa` · `sandbox` · `design` · `prod` | Target GitHub Environment |
+| **Application** | Name or ID | Required for application scope; comma-separated targets supported |
+| **Confirmation** | `CONFIRM_START` · `CONFIRM_STOP` | Must match the selected action |
+
+### ▶ Start one application
+
+```yaml
+action: start
+scope: application
+environment: prod
+application: payment-api
+confirm: CONFIRM_START
 ```
 
-### Example: start one API in Production
+### ⏹ Stop one application
 
-```text
-action      = start
-scope       = application
-environment = prod
-application = payment-api
-confirm     = CONFIRM_START
+```yaml
+action: stop
+scope: application
+environment: qa
+application: customer-api
+confirm: CONFIRM_STOP
 ```
 
-### Example: stop all APIs in Sandbox
+### 🌐 Stop all applications in an environment
 
-```text
-action      = stop
-scope       = bulk
-environment = sandbox
-application = [leave blank]
-confirm     = CONFIRM_STOP
+```yaml
+action: stop
+scope: bulk
+environment: sandbox
+application: ""
+confirm: CONFIRM_STOP
 ```
 
-## Email notifications
+### Multi-application example
 
-The control workflow can send an HTML email report after execution. Configure SMTP credentials as **GitHub Actions secrets** in your repository or, preferably, in the GitHub Environments used by the workflow.
-
-| Secret | Description |
-|---|---|
-| `SMTP_HOST` | SMTP server hostname |
-| `SMTP_PORT` | SMTP port; commonly `587` for STARTTLS or `465` for SSL |
-| `SMTP_USERNAME` | SMTP account username |
-| `SMTP_PASSWORD` | SMTP password or provider-generated app password |
-| `MAIL_TO` | Recipient email address; `NOTIFICATION_EMAIL` is supported as a fallback |
-| `MAIL_FROM` | Optional sender address |
-
-**Gmail example**
-
-For a Gmail account, use:
+For application scope, the Application field supports comma-separated names or IDs:
 
 ```text
-SMTP_HOST = smtp.gmail.com
-SMTP_PORT = 587
-SMTP_USERNAME = your Gmail address
-SMTP_PASSWORD = your Google App Password
-MAIL_TO = recipient email address
+customer-api,order-api,payment-api
 ```
 
-Generate an App Password from [Google App Passwords](https://myaccount.google.com/apppasswords). Google may require 2-Step Verification to be enabled. Use the generated app password, not your normal Gmail password.
+## 📧 Email intelligence
 
-The report includes details such as:
+Get an execution report in your inbox after the control workflow completes.
 
-- Start or stop operation
+### Configure SMTP secrets
+
+Add these secrets to the GitHub repository or the GitHub Environments used by the workflow:
+
+| Secret | Required | Description |
+|---|:---:|---|
+| `SMTP_HOST` | Yes | SMTP server hostname |
+| `SMTP_PORT` | Yes | SMTP port: commonly `587` or `465` |
+| `SMTP_USERNAME` | Yes | SMTP account username |
+| `SMTP_PASSWORD` | Yes | SMTP password or provider-generated app password |
+| `MAIL_TO` | Yes* | Report recipient; `NOTIFICATION_EMAIL` is supported as fallback |
+| `MAIL_FROM` | No | Optional sender address |
+
+*At least one supported recipient setting must be configured.
+
+### Gmail SMTP example
+
+```ini
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USERNAME=your-account@gmail.com
+SMTP_PASSWORD=your-google-app-password
+MAIL_TO=your-recipient@example.com
+```
+
+<a href="https://myaccount.google.com/apppasswords">
+  <img src="https://img.shields.io/badge/Google-Create%20App%20Password-EA4335?style=for-the-badge&logo=google&logoColor=white" alt="Create Google App Password"/>
+</a>
+
+Use a Google App Password (not your regular Gmail password). Google may require 2-Step Verification to be enabled.
+
+### What the report contains
+
+- Operation performed — **START** or **STOP**
 - Selected environment and execution scope
-- Requested application names
+- Requested API/application names
 - Per-application names and IDs
-- Final states and individual results
-- Overall workflow status and execution totals
-- GitHub Actions run link and triggering user
+- Final desired/deployment states and results
+- Success/failure totals and overall workflow status
+- Triggering GitHub user, timestamp, and Actions run link
 
-If SMTP settings or a recipient are not configured, the notification step is skipped; the workflow's application-control logic remains independent of email delivery. A successful workflow run does not by itself prove that an email was delivered — verify the SMTP configuration and recipient.
+<details>
+<summary><strong>⚠️ Email delivery notes</strong></summary>
 
-## CloudHub 2.0 state verification
+The email step is designed not to replace or interfere with the application-control operation. If SMTP configuration or the recipient is missing, the notification step is skipped. A completed workflow does not prove an email reached the inbox; check the workflow log, SMTP configuration, and spam folder when validating delivery.
 
-CloudHub 2.0 reports deployment state separately from the application's desired runtime state. The workflow checks both rather than treating a deployment state such as `APPLIED` as proof that an application is running.
+</details>
 
-- A start is considered successful when the desired state is `STARTED` and deployment state is `APPLIED`.
-- A stop is considered successful when the desired state is `STOPPED` and deployment state is `APPLIED`.
-- Failed or unverified application results are reported as failures rather than being represented as successful state changes.
+## 🔍 State verification
 
-## Security
+CloudHub 2.0 exposes an application's desired runtime state separately from its deployment state. The workflow checks both values.
 
-Security is built around the bring-your-own-credentials model:
+| Requested operation | Expected desired state | Expected deployment state |
+|---|---|---|
+| **START** | `STARTED` | `APPLIED` |
+| **STOP** | `STOPPED` | `APPLIED` |
 
-- Keep Anypoint and SMTP credentials in GitHub Secrets or GitHub Environment secrets.
-- Never commit credentials, tokens, app passwords, or private environment data.
-- Use separate credentials for Dev, QA, and Production where possible.
-- Configure **Required reviewers** for the `prod` GitHub Environment to require approval before production operations.
-- Limit repository write and Actions permissions to trusted users.
-- Use least-privilege Connected App permissions.
-- Treat workflow logs and email reports as operational information; review them before sharing.
+An application is not reported as successful merely because its deployment state is `APPLIED`. Failed or unverified results remain visible in the execution report.
 
-Anyone with sufficient permission to modify or run workflows in your repository may be able to trigger operations using the credentials available to that workflow. Protect repository access and production approvals.
+## 🔐 Security by design
 
-## Requirements
+<div align="center">
 
-- A GitHub repository with GitHub Actions enabled.
-- A MuleSoft Anypoint Platform organization.
-- An Anypoint Platform Connected App with the required permissions.
-- Existing CloudHub 2.0 applications to manage.
-- SMTP credentials and a recipient address if email notifications are required.
+**Bring Your Own Credentials · Least Privilege · Environment Isolation**
 
-## Documentation
+</div>
 
-- [MuleSoft Anypoint CLI — CloudHub 2.0 apps](https://docs.mulesoft.com/anypoint-cli/latest/cloudhub2-apps)
-- [GitHub Actions documentation](https://docs.github.com/en/actions)
-- [GitHub Environments and deployment protection](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
+- Store credentials in GitHub Secrets or GitHub Environment secrets — never in source code.
+- Use separate credentials for separate environments where practical.
+- Restrict repository write access and workflow execution permissions.
+- Configure **Required reviewers** on the `prod` Environment for human approval.
+- Give Connected Apps only the permissions they need.
+- Never publish tokens, passwords, customer information, or sensitive logs.
 
-## Project scope
+**Important:** people with sufficient permission to modify or run workflows in your repository may be able to trigger operations using the credentials available to those workflows. Protect repository access and production approvals.
 
-This repository is an operational control workflow, not a deployment pipeline. It is intended for teams that need a transparent way to start or stop existing CloudHub 2.0 applications from GitHub Actions without using a centrally hosted credential service or database.
+## 🧰 Requirements
 
-## Contributing
+| Requirement | Details |
+|---|---|
+| GitHub | Repository with GitHub Actions enabled |
+| MuleSoft | Anypoint Platform organization |
+| Authentication | Connected App and required permissions |
+| Runtime | Existing CloudHub 2.0 applications |
+| Notifications | SMTP account and recipient (optional) |
 
-Contributions from MuleSoft developers, platform engineers, and GitHub Actions users are welcome.
+## 📚 Useful links
 
-- Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
-- Use the issue templates to report reproducible bugs or suggest improvements.
-- Review the [Code of Conduct](CODE_OF_CONDUCT.md) and [Security Policy](SECURITY.md).
-- Never include credentials, tokens, customer data, or private environment details in issues or pull requests.
+<div align="center">
 
-If this project helps you, consider starring the repository, watching for updates, sharing feedback, or contributing improvements.
+| Resource | Link |
+|---|---|
+| Repository | [Browse source code](https://github.com/Narsing-s/ci-cd-mule-up-down) |
+| Workflow runs | [View GitHub Actions](https://github.com/Narsing-s/ci-cd-mule-up-down/actions) |
+| Issues | [Report a bug or request a feature](https://github.com/Narsing-s/ci-cd-mule-up-down/issues) |
+| CloudHub 2.0 CLI | [MuleSoft documentation](https://docs.mulesoft.com/anypoint-cli/latest/cloudhub2-apps) |
+| GitHub Environments | [Deployment protection guide](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) |
 
-## License
+</div>
 
-Released under the [MIT License](LICENSE).
+## 🤝 Contribute
+
+Have an idea to improve MuleSoft operations? Contributions are welcome.
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md).
+- Open an issue with clear reproduction steps or a feature proposal.
+- Follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+- Review the [Security Policy](SECURITY.md).
+- Keep credentials and customer data out of issues and pull requests.
+
+If this project is useful, consider giving it a ⭐, sharing it with the MuleSoft community, or contributing an improvement.
+
+## 📄 License
+
+Distributed under the [MIT License](LICENSE).
+
+---
+
+<div align="center">
+
+### Built for simpler, safer MuleSoft operations.
+
+**Automate the action. Verify the state. Know the result.**
+
+<sub>Open source · GitHub Actions · MuleSoft CloudHub 2.0</sub>
+
+</div>
