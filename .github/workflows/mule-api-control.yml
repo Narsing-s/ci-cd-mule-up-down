@@ -44,6 +44,10 @@ on:
         description: "Scheduled execution time in Asia/Kolkata (YYYY-MM-DDTHH:MM). The workflow starts immediately and waits until this time."
         required: false
         type: string
+      notification_email:
+        description: "Optional email recipient for this run. Leave blank to use the organization's configured default."
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -733,6 +737,7 @@ jobs:
           NOTIFICATION_EMAIL: ${{ secrets.NOTIFICATION_EMAIL }}
           MAIL_FROM: ${{ secrets.MAIL_FROM }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
+          REQUESTED_NOTIFICATION_EMAIL: ${{ inputs.notification_email }}
           JOB_STATUS: ${{ job.status }}
           REQUESTED_ACTION: ${{ inputs.action }}
           REQUESTED_SCOPE: ${{ inputs.scope }}
@@ -749,12 +754,29 @@ jobs:
           import os, html, smtplib, ssl
           from datetime import datetime
           from email.message import EmailMessage
+          from email.utils import parseaddr
           from pathlib import Path
 
           required = ["SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD"]
           missing = [key for key in required if not os.environ.get(key)]
-          recipient = os.environ.get("MAIL_TO") or os.environ.get("NOTIFICATION_EMAIL")
-          if not recipient:
+          # A run-specific recipient takes precedence; otherwise use the
+          # organization's centrally configured default recipient.
+          recipient = (
+              os.environ.get("REQUESTED_NOTIFICATION_EMAIL", "").strip()
+              or os.environ.get("MAIL_TO", "").strip()
+              or os.environ.get("NOTIFICATION_EMAIL", "").strip()
+          )
+          if recipient:
+              parsed_name, parsed_address = parseaddr(recipient)
+              if (
+                  not parsed_address
+                  or "@" not in parsed_address
+                  or any(char in recipient for char in "\r\n")
+              ):
+                  print("::error::The notification_email / configured recipient is not a valid single email address.")
+                  raise SystemExit(1)
+              recipient = parsed_address
+          else:
               missing.append("MAIL_TO (or NOTIFICATION_EMAIL)")
           if missing:
               print("::notice::Email notification skipped. Configure GitHub Environment secrets: " + ", ".join(missing))
