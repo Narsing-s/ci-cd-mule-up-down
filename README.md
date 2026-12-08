@@ -136,7 +136,8 @@ Repeat for each environment that needs independent credentials.
 3. Click **Run workflow**.
 4. Select the action, scope, and environment.
 5. Enter the matching confirmation value.
-6. Run the workflow and inspect its execution summary.
+6. Optionally enter **Notification email** to receive this run's report at a personal address; leave it blank to use the organization's default recipient.
+7. Run the workflow and inspect its execution summary.
 
 <a href="https://github.com/Narsing-s/ci-cd-mule-up-down/actions">
   <img src="https://img.shields.io/badge/GO_TO_GITHUB_ACTIONS-Run%20your%20workflow-2F81F7?style=for-the-badge&logo=githubactions&logoColor=white" alt="Go to GitHub Actions"/>
@@ -204,10 +205,10 @@ Add these secrets to the GitHub repository or the GitHub Environments used by th
 | `SMTP_PORT` | Yes | SMTP port: commonly `587` or `465` |
 | `SMTP_USERNAME` | Yes | SMTP account username |
 | `SMTP_PASSWORD` | Yes | SMTP password or provider-generated app password |
-| `MAIL_TO` | Yes* | Report recipient; `NOTIFICATION_EMAIL` is supported as fallback |
+| `MAIL_TO` | Recommended | Organization-wide default report recipient; `NOTIFICATION_EMAIL` is supported as fallback |
 | `MAIL_FROM` | No | Optional sender address |
 
-*At least one supported recipient setting must be configured.
+Configure SMTP credentials and the default recipient once in each GitHub Environment (or repository Actions secrets). A user running the workflow from **Actions → Run workflow** can optionally enter a one-run `notification_email`; that address receives the report instead of the default. If left blank, the workflow uses `MAIL_TO` and then `NOTIFICATION_EMAIL`. SMTP credentials remain secrets and are never requested as workflow inputs.
 
 ### Gmail SMTP example
 
