@@ -429,6 +429,16 @@ jobs:
                   for child in value:
                       collect_strings(child, key_name, out)
 
+          def collect_diagnostics(value, out):
+              if isinstance(value, dict):
+                  for key, child in value.items():
+                      if key.lower() in {"reason", "failureReason", "errorMessage", "statusMessage"} and child:
+                          out.append(str(child).strip())
+                      collect_diagnostics(child, out)
+              elif isinstance(value, list):
+                  for child in value:
+                      collect_diagnostics(child, out)
+
           def inspect(app_id):
               result = cli("runtime-mgr:application:describe", app_id, "--output", "json")
               raw = result.stdout.strip()
@@ -437,6 +447,7 @@ jobs:
                       "ok": False,
                       "deployment": "UNKNOWN",
                       "desired": "UNKNOWN",
+                      "reason": "",
                       "error": (result.stderr or "No JSON returned by describe").strip(),
                   }
 
@@ -447,6 +458,7 @@ jobs:
                       "ok": False,
                       "deployment": "UNKNOWN",
                       "desired": "UNKNOWN",
+                      "reason": "",
                       "error": f"Invalid JSON from describe: {exc}",
                   }
 
@@ -456,6 +468,10 @@ jobs:
               deployment = []
               for key in ("status", "deploymentStatus", "state"):
                   collect_strings(payload, key, deployment)
+
+              diagnostics = []
+              collect_diagnostics(payload, diagnostics)
+              diagnostics = list(dict.fromkeys(x for x in diagnostics if x))[:5]
 
               desired_state = desired[0] if desired else "UNKNOWN"
               deployment_state = "UNKNOWN"
@@ -468,6 +484,7 @@ jobs:
                   "ok": result.returncode == 0,
                   "deployment": deployment_state,
                   "desired": desired_state,
+                  "reason": "; ".join(diagnostics)[:1200],
                   "error": (result.stderr or "").strip(),
               }
 
@@ -497,6 +514,17 @@ jobs:
                       )
 
                   if target_reached(info):
+                      break
+
+                  # A terminal FAILED deployment cannot become APPLIED by waiting.
+                  # Capture the platform's replica reason and move on to other apps.
+                  if deployment == "FAILED":
+                      last_error = info.get("reason") or info.get("error") or (
+                          "CloudHub reports deployment FAILED. Check replica state/reason "
+                          "and the deployment/runtime logs in Runtime Manager."
+                      )
+                      with lock:
+                          print(f"::error::{name} deployment failed: {last_error}", flush=True)
                       break
 
                   wanted = "STARTED" if action == "START" else "STOPPED"
@@ -555,17 +583,18 @@ jobs:
               deployment = final_info["deployment"]
               if deployment != "APPLIED":
                   final_status = f"{final_status}/{deployment}"
-              final_error = final_info["error"] or last_error
+              final_error = final_info.get("reason") or final_info["error"] or last_error
+              safe_error = " ".join(str(final_error).replace("|", "/").split())[:1200]
 
               result = "SUCCESS" if target_reached(final_info) else "FAILED"
 
               with lock:
                   with open("control-status.txt", "a", encoding="utf-8") as out:
-                      out.write(f"{name}|{app_id}|{final_status}|{result}\n")
+                      out.write(f"{name}|{app_id}|{final_status}|{result}|{safe_error}\n")
                   print(f"{name} => {final_status} => {result}", flush=True)
-                  if result != "SUCCESS" and final_error:
+                  if result != "SUCCESS":
                       print(
-                          f"::warning::{name} final CLI error: {final_error}",
+                          f"::error::{name} failure details: {safe_error or 'No replica reason returned by describe; inspect Runtime Manager deployment and runtime logs.'}",
                           flush=True
                       )
 
@@ -588,8 +617,8 @@ jobs:
 
           echo "## Final API Statistics" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Application | Final desired/deployment status | Result |" >> "$GITHUB_STEP_SUMMARY"
-          echo "|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Application | Final desired/deployment status | Result | Failure details |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
 
           if [ ! -s control-status.txt ]; then
             echo "::error::No API results were produced."
@@ -597,8 +626,8 @@ jobs:
           fi
 
           failures=0
-          while IFS="|" read -r name app_id status result; do
-            echo "| $name | **$status** | **$result** |" >> "$GITHUB_STEP_SUMMARY"
+          while IFS="|" read -r name app_id status result reason; do
+            echo "| $name | **$status** | **$result** | ${reason:-—} |" >> "$GITHUB_STEP_SUMMARY"
             echo "$name => $status => $result"
             if [ "$result" != "SUCCESS" ]; then
               failures=$((failures + 1))
@@ -631,9 +660,10 @@ jobs:
           with open("control-status.txt", encoding="utf-8") as f:
               for line in f:
                   parts = line.rstrip("\n").split("|")
-                  if len(parts) == 4:
-                      name, app_id, status, result = parts
-                      rows.append({"name": name, "id": app_id, "status": status.upper(), "result": result.upper()})
+                  if len(parts) >= 4:
+                      name, app_id, status, result = parts[:4]
+                      reason = parts[4] if len(parts) >= 5 else ""
+                      rows.append({"name": name, "id": app_id, "status": status.upper(), "result": result.upper(), "failureReason": reason})
 
           def count_status(*values):
               return sum(1 for r in rows if r["status"] in values)
@@ -741,8 +771,10 @@ jobs:
           path = Path("control-status.txt")
           if path.exists():
               for line in path.read_text(encoding="utf-8").splitlines():
-                  parts = line.split("|", 3)
-                  if len(parts) == 4:
+                  parts = line.split("|", 4)
+                  if len(parts) >= 4:
+                      if len(parts) == 4:
+                          parts.append("")
                       rows.append(parts)
 
           successful = sum(row[3].upper() == "SUCCESS" for row in rows)
@@ -754,7 +786,7 @@ jobs:
               for row in rows
           )
           if not table_rows:
-              table_rows = '<tr><td colspan="4">No per-API result was produced. Check the workflow logs for validation or authentication failures.</td></tr>'
+              table_rows = '<tr><td colspan="5">No per-API result was produced. Check the workflow logs for validation or authentication failures.</td></tr>'
 
           subject = f"MuleSoft {action} | {environment} | {status} | Run #{os.environ.get('RUN_NUMBER', '')}"
           body = f"""<html><body style="font-family:Arial,sans-serif;color:#202938">
@@ -770,7 +802,7 @@ jobs:
           <h3>API results</h3>
           <p>Total: {len(rows)} &nbsp; | &nbsp; Success: {successful} &nbsp; | &nbsp; Failed: {failed}</p>
           <table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse">
-          <thead><tr><th>API / Application</th><th>Application ID</th><th>Final state</th><th>Result</th></tr></thead>
+          <thead><tr><th>API / Application</th><th>Application ID</th><th>Final state</th><th>Result</th><th>Failure details</th></tr></thead>
           <tbody>{table_rows}</tbody></table>
           <p style="color:#667085;font-size:12px">Automated notification from MuleSoft CI/CD Up-Down.</p>
           </body></html>"""
