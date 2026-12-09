@@ -52,7 +52,7 @@ The workflow runs \`mvn clean verify\` and then \`mvn deploy -DmuleDeploy\` usin
 - Explicit \`I_APPROVE_DEPLOYMENT\` confirmation is required.
 - GitHub Environment protection can require human approval before secrets are made available.
 - No Anypoint organization, environment, space, subscription or paid infrastructure is provisioned by this repository.
-- A CloudHub 2.0 deployment can consume capacity and incur charges under your Anypoint contract. GitHub-hosted runner usage is also subject to your GitHub Actions allowance.
+- Publishing the Mule application to Exchange consumes an asset slot under your organization's Exchange asset limit. CloudHub 2.0 deployment can consume runtime capacity and incur charges under your Anypoint contract. GitHub-hosted runner usage is also subject to your GitHub Actions allowance. The workflow requires an explicit confirmation before it publishes or deploys.
 - No deployment is run during repository setup or source validation.
 - Maven success is not an application health guarantee. Verify replica/deployment state in Runtime Manager and test the API endpoint.
 
