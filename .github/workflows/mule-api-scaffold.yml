@@ -1,0 +1,55 @@
+name: Create Mule API (No Studio)
+run-name: "Scaffold Mule API \${{ inputs.api_name }}"
+on:
+  workflow_dispatch:
+    inputs:
+      api_name:
+        description: "New API name (lowercase letters, numbers and hyphens)"
+        required: true
+        type: string
+      confirmation:
+        description: "Confirm creation of a new source-code folder in this repository"
+        required: true
+        type: choice
+        options: [NO_CREATE, CREATE_API_PROJECT]
+permissions:
+  contents: write
+jobs:
+  scaffold:
+    if: inputs.confirmation == 'CREATE_API_PROJECT'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.ref_name }}
+          persist-credentials: true
+      - name: Validate and generate project
+        env:
+          API_NAME: \${{ inputs.api_name }}
+        run: |
+          set -euo pipefail
+          [[ "$API_NAME" =~ ^[a-z][a-z0-9-]{1,39}$ ]] || { echo "::error::Use 2-40 lowercase letters, numbers or hyphens; start with a letter."; exit 1; }
+          destination="apis/$API_NAME"
+          [[ ! -e "$destination" ]] || { echo "::error::The API directory already exists: $destination"; exit 1; }
+          mkdir -p apis
+          cp -R templates/mule-api "$destination"
+          sed -i "s/studio-free-mule-api/$API_NAME/g" "$destination/pom.xml"
+          echo "Generated $destination from templates/mule-api."
+      - name: Commit generated API project
+        env:
+          API_NAME: \${{ inputs.api_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "apis/$API_NAME"
+          git commit -m "feat: scaffold Mule API $API_NAME"
+          git push origin "HEAD:\${GITHUB_REF_NAME}"
+          echo "## Mule API project created" >> "$GITHUB_STEP_SUMMARY"
+          echo "Created apis/$API_NAME from the Studio-free template." >> "$GITHUB_STEP_SUMMARY"
+          echo "Next: configure Maven groupId and CloudHub target details, then add your business flows." >> "$GITHUB_STEP_SUMMARY"
+  not-confirmed:
+    if: inputs.confirmation != 'CREATE_API_PROJECT'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "::notice::No files created. Select CREATE_API_PROJECT to scaffold a new API."
