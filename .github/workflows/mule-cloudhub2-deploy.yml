@@ -86,13 +86,39 @@ jobs:
           test -f "$PROJECT_PATH/mule-artifact.json"
           test -d "$PROJECT_PATH/src/main/mule"
 
-      - name: Build and test
+      - name: Configure temporary Maven credentials for Exchange
+        env:
+          ANYPOINT_CLIENT_ID: ${{ secrets.ANYPOINT_CLIENT_ID }}
+          ANYPOINT_CLIENT_SECRET: ${{ secrets.ANYPOINT_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.m2"
+          umask 077
+          cat > "$HOME/.m2/settings.xml" <<EOF
+          <settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">
+            <servers>
+              <server>
+                <id>Repository</id>
+                <username>~~~Client~~~</username>
+                <password>${ANYPOINT_CLIENT_ID}~?~${ANYPOINT_CLIENT_SECRET}</password>
+              </server>
+            </servers>
+          </settings>
+          EOF
+
+      - name: Build and test Mule application
         working-directory: ${{ inputs.project_path }}
         env:
           ANYPOINT_ORG_ID: ${{ secrets.ANYPOINT_ORG_ID }}
         run: mvn --batch-mode --no-transfer-progress -Danypoint.orgId="$ANYPOINT_ORG_ID" clean verify
 
-      - name: Deploy to CloudHub 2.0
+      - name: Publish application asset to Anypoint Exchange
+        working-directory: ${{ inputs.project_path }}
+        env:
+          ANYPOINT_ORG_ID: ${{ secrets.ANYPOINT_ORG_ID }}
+        run: mvn --batch-mode --no-transfer-progress -Danypoint.orgId="$ANYPOINT_ORG_ID" deploy
+
+      - name: Deploy published asset to CloudHub 2.0
         working-directory: ${{ inputs.project_path }}
         env:
           ANYPOINT_CLIENT_ID: ${{ secrets.ANYPOINT_CLIENT_ID }}
@@ -106,7 +132,7 @@ jobs:
           VCORES: ${{ inputs.vcores }}
         run: |
           set -euo pipefail
-          mvn --batch-mode --no-transfer-progress deploy -DmuleDeploy \
+          mvn --batch-mode --no-transfer-progress mule:deploy \
             -Danypoint.orgId="$ANYPOINT_ORG_ID" \
             -Danypoint.environment="$ANYPOINT_ENVIRONMENT" \
             -Danypoint.target="$ANYPOINT_TARGET" \
