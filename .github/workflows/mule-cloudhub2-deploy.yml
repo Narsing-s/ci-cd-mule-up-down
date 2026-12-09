@@ -17,6 +17,11 @@ on:
         required: true
         type: choice
         options: [dev, qa, sandbox, design, prod]
+      asset_version:
+        description: "Unique Exchange version for this publication, e.g. 1.0.0 or 1.0.1-SNAPSHOT"
+        required: true
+        default: "1.0.0"
+        type: string
       mule_version:
         description: "Mule runtime version compatible with this app"
         required: true
@@ -55,6 +60,7 @@ jobs:
         env:
           PROJECT_PATH: ${{ inputs.project_path }}
           APP_NAME: ${{ inputs.application_name }}
+          ASSET_VERSION: ${{ inputs.asset_version }}
           ANYPOINT_CLIENT_ID: ${{ secrets.ANYPOINT_CLIENT_ID }}
           ANYPOINT_CLIENT_SECRET: ${{ secrets.ANYPOINT_CLIENT_SECRET }}
           ANYPOINT_ORG_ID: ${{ secrets.ANYPOINT_ORG_ID }}
@@ -63,6 +69,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$APP_NAME" =~ ^[a-z][a-z0-9-]{1,39}$ ]] || { echo "::error::Use 2-40 lowercase letters, numbers or hyphens; start with a letter."; exit 1; }
+          [[ "$ASSET_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-SNAPSHOT)?$ ]] || { echo "::error::Use a Maven version like 1.0.0 or 1.0.1-SNAPSHOT."; exit 1; }
           [[ "$PROJECT_PATH" != /* && "$PROJECT_PATH" != *".."* ]] || { echo "::error::Unsafe project_path."; exit 1; }
           for name in ANYPOINT_CLIENT_ID ANYPOINT_CLIENT_SECRET ANYPOINT_ORG_ID ANYPOINT_ENVIRONMENT ANYPOINT_TARGET; do
             [[ -n "${!name:-}" ]] || { echo "::error::Missing GitHub Environment secret: $name"; exit 1; }
@@ -115,13 +122,15 @@ jobs:
         working-directory: ${{ inputs.project_path }}
         env:
           ANYPOINT_ORG_ID: ${{ secrets.ANYPOINT_ORG_ID }}
-        run: mvn --batch-mode --no-transfer-progress -Danypoint.orgId="$ANYPOINT_ORG_ID" clean verify
+          ASSET_VERSION: ${{ inputs.asset_version }}
+        run: mvn --batch-mode --no-transfer-progress -Danypoint.orgId="$ANYPOINT_ORG_ID" -Drevision="$ASSET_VERSION" clean verify
 
       - name: Publish application asset to Anypoint Exchange
         working-directory: ${{ inputs.project_path }}
         env:
           ANYPOINT_ORG_ID: ${{ secrets.ANYPOINT_ORG_ID }}
-        run: mvn --batch-mode --no-transfer-progress -Danypoint.orgId="$ANYPOINT_ORG_ID" deploy
+          ASSET_VERSION: ${{ inputs.asset_version }}
+        run: mvn --batch-mode --no-transfer-progress -Danypoint.orgId="$ANYPOINT_ORG_ID" -Drevision="$ASSET_VERSION" deploy
 
       - name: Deploy published asset to CloudHub 2.0
         working-directory: ${{ inputs.project_path }}
@@ -133,6 +142,7 @@ jobs:
           ANYPOINT_TARGET: ${{ secrets.ANYPOINT_TARGET }}
           APP_NAME: ${{ inputs.application_name }}
           MULE_VERSION: ${{ inputs.mule_version }}
+          ASSET_VERSION: ${{ inputs.asset_version }}
           REPLICAS: ${{ inputs.replicas }}
           VCORES: ${{ inputs.vcores }}
         run: |
