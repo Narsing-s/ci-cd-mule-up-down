@@ -31,7 +31,7 @@ Create GitHub Environments named `dev`, `qa`, `sandbox`, `design` and `prod`. Ad
 | `ANYPOINT_ENVIRONMENT` | Exact Anypoint environment name |
 | `ANYPOINT_TARGET` | Exact CloudHub 2.0 target/space name |
 
-The Connected App must be authorized in the correct business group and have the permissions required for CloudHub 2.0 deployment. MuleSoft documents Connected App authentication with `connectedAppClientId`, `connectedAppClientSecret`, and `connectedAppGrantType=client_credentials`. Do not use a personal password or commit credentials.
+The Connected App must be authorized in the correct business group, have the `Design Center Developer` access scope required by Mule Maven Plugin Connected App authentication, and have the permissions required for Exchange publishing and CloudHub 2.0 deployment. MuleSoft documents the authentication parameters as `connectedAppClientId`, `connectedAppClientSecret`, and `connectedAppGrantType=client_credentials`. Do not use a personal password or commit credentials.
 
 Configure required reviewers and deployment branch rules on the production GitHub Environment. Environment protection is separate from the workflow's explicit confirmation input.
 
