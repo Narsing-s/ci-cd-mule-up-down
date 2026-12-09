@@ -53,6 +53,7 @@ Instead of manually navigating through environments to manage application runtim
 
 | Capability | What it gives you |
 |---|---|
+| 🧰 **Studio-free API delivery** | Scaffold Mule API source in GitHub, build with Maven, publish to Exchange, and deploy to CloudHub 2.0. |
 | 🎯 **Targeted control** | Start or stop a selected application, including comma-separated application targets. |
 | 🌐 **Bulk operations** | Start or stop all discovered applications in the selected environment. |
 | 🧭 **Environment selection** | Run operations for Dev, QA, Sandbox, Design, or Production. |
@@ -66,7 +67,7 @@ Instead of manually navigating through environments to manage application runtim
 <details>
 <summary><strong>📌 Project boundary — what this workflow does</strong></summary>
 
-This project manages the runtime state of **existing CloudHub 2.0 deployments**. It does not build or deploy new application artifacts.
+This project manages the runtime state of **existing CloudHub 2.0 deployments** and now also includes separate Studio-free workflows to scaffold Mule API source projects, build and test them with Maven, publish application assets to Exchange, and deploy published assets to CloudHub 2.0. Existing lifecycle operations remain separate and unchanged.
 
 </details>
 
@@ -287,6 +288,7 @@ An application is not reported as successful merely because its deployment state
 
 | Resource | Link |
 |---|---|
+| Studio-free deployment guide | [Create and deploy APIs without Studio](docs/STUDIO-FREE-DEPLOYMENT.md) |
 | Repository | [Browse source code](https://github.com/Narsing-s/ci-cd-mule-up-down) |
 | Workflow runs | [View GitHub Actions](https://github.com/Narsing-s/ci-cd-mule-up-down/actions) |
 | Issues | [Report a bug or request a feature](https://github.com/Narsing-s/ci-cd-mule-up-down/issues) |
