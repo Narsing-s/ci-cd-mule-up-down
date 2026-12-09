@@ -36,6 +36,7 @@
             <applicationName>${app.name}</applicationName>
             <replicas>${cloudhub.replicas}</replicas>
             <vCores>${cloudhub.vcores}</vCores>
+            <classifier>mule-application</classifier>
             <connectedAppClientId>${env.ANYPOINT_CLIENT_ID}</connectedAppClientId>
             <connectedAppClientSecret>${env.ANYPOINT_CLIENT_SECRET}</connectedAppClientSecret>
             <connectedAppGrantType>client_credentials</connectedAppGrantType>
@@ -60,6 +61,14 @@
       <layout>default</layout>
     </repository>
   </repositories>
+  <distributionManagement>
+    <repository>
+      <id>Repository</id>
+      <name>Anypoint Exchange</name>
+      <url>https://maven.anypoint.mulesoft.com/api/v3/organizations/${anypoint.orgId}/maven</url>
+      <layout>default</layout>
+    </repository>
+  </distributionManagement>
   <pluginRepositories>
     <pluginRepository>
       <id>mulesoft-releases</id>
