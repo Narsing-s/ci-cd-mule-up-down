@@ -40,8 +40,9 @@ Configure required reviewers and deployment branch rules on the production GitHu
 3. Set \`project_path\` to the directory containing \`pom.xml\`, \`mule-artifact.json\` and \`src/main/mule\`.
 4. Enter a unique lowercase CloudHub application name.
 5. Select the matching GitHub Environment.
-6. Select a Mule runtime version supported by your application and Anypoint organization.
-7. Review replica and vCore values. They can affect Anypoint charges.
+6. Choose a unique Exchange asset version for each stable publication (for example, 1.0.1 after 1.0.0). Use a -SNAPSHOT version for development iterations where appropriate.
+7. Select a Mule runtime version supported by your application and Anypoint organization.
+8. Review replica and vCore values. They can affect Anypoint charges.
 8. Select \`I_APPROVE_DEPLOYMENT\` only when authorized and after reviewing possible costs. Otherwise select \`NO_DEPLOY\`.
 
 The workflow runs \`mvn clean verify\` and then \`mvn deploy -DmuleDeploy\` using the Mule Maven Plugin. The POM must include Mule application packaging, the Mule Maven Plugin, CloudHub 2.0 configuration and the required dependencies. Existing projects may need to adapt their POM to the property names passed by this workflow.
