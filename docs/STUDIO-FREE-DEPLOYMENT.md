@@ -15,7 +15,7 @@ From a checkout of this repository:
 ./scripts/create-mule-api.sh customer-api
 \`\`\`
 
-This creates \`apis/customer-api\`. Commit the generated files. The starter endpoint is \`GET /api/hello\` and listens on \`0.0.0.0:\${http.port}\`. You can also copy the template files into a new directory using GitHub's web editor. Add your own Mule XML flows, connectors, configuration and tests for real business functionality.
+This creates \`apis/customer-api\`. Commit the generated files. The starter endpoint is \`GET /api/hello\` and listens on \`0.0.0.0:${http.port}\`. You can also copy the template files into a new directory using GitHub's web editor. Add your own Mule XML flows, connectors, configuration and tests for real business functionality.
 
 ## Configure GitHub Environments
 
