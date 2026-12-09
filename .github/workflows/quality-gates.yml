@@ -35,4 +35,6 @@ jobs:
           ruby -e 'require "yaml"; ARGV.each { |path| YAML.load_file(path, aliases: true); puts "PASS: #{path}" }' \
             .github/workflows/mule-api-control.yml \
             .github/workflows/quality-gates.yml \
-            .github/workflows/mule-api-health-audit.yml
+            .github/workflows/mule-api-health-audit.yml \
+            .github/workflows/mule-cloudhub2-deploy.yml \
+            .github/workflows/mule-api-scaffold.yml
