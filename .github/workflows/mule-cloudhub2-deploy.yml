@@ -88,7 +88,9 @@ jobs:
 
       - name: Build and test
         working-directory: ${{ inputs.project_path }}
-        run: mvn --batch-mode --no-transfer-progress clean verify
+        env:
+          ANYPOINT_ORG_ID: ${{ secrets.ANYPOINT_ORG_ID }}
+        run: mvn --batch-mode --no-transfer-progress -Danypoint.orgId="$ANYPOINT_ORG_ID" clean verify
 
       - name: Deploy to CloudHub 2.0
         working-directory: ${{ inputs.project_path }}
