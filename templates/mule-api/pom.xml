@@ -5,11 +5,12 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>${anypoint.orgId}</groupId>
   <artifactId>studio-free-mule-api</artifactId>
-  <version>1.0.0</version>
+  <version>${revision}</version>
   <packaging>mule-application</packaging>
   <name>Studio-free Mule API</name>
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <revision>1.0.0</revision>
     <mule.runtime.version>4.9.0:1e-java17</mule.runtime.version>
     <mule.maven.plugin.version>4.3.0</mule.maven.plugin.version>
     <http.connector.version>1.10.3</http.connector.version>
