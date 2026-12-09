@@ -1,5 +1,5 @@
 name: MuleSoft CloudHub 2.0 Deploy (Studio-free)
-run-name: "Deploy \${{ inputs.application_name }} to \${{ inputs.environment }}"
+run-name: "Deploy ${{ inputs.application_name }} to ${{ inputs.environment }}"
 on:
   workflow_dispatch:
     inputs:
@@ -41,31 +41,31 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: mule-cloudhub2-deploy-\${{ inputs.environment }}-\${{ inputs.application_name }}
+  group: mule-cloudhub2-deploy-${{ inputs.environment }}-${{ inputs.application_name }}
   cancel-in-progress: false
 jobs:
   deploy:
     if: inputs.deploy_confirmation == 'I_APPROVE_DEPLOYMENT'
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    environment: \${{ inputs.environment }}
+    environment: ${{ inputs.environment }}
     steps:
       - name: Validate inputs and required secrets
         shell: bash
         env:
-          PROJECT_PATH: \${{ inputs.project_path }}
-          APP_NAME: \${{ inputs.application_name }}
-          ANYPOINT_CLIENT_ID: \${{ secrets.ANYPOINT_CLIENT_ID }}
-          ANYPOINT_CLIENT_SECRET: \${{ secrets.ANYPOINT_CLIENT_SECRET }}
-          ANYPOINT_ORG_ID: \${{ secrets.ANYPOINT_ORG_ID }}
-          ANYPOINT_ENVIRONMENT: \${{ secrets.ANYPOINT_ENVIRONMENT }}
-          ANYPOINT_TARGET: \${{ secrets.ANYPOINT_TARGET }}
+          PROJECT_PATH: ${{ inputs.project_path }}
+          APP_NAME: ${{ inputs.application_name }}
+          ANYPOINT_CLIENT_ID: ${{ secrets.ANYPOINT_CLIENT_ID }}
+          ANYPOINT_CLIENT_SECRET: ${{ secrets.ANYPOINT_CLIENT_SECRET }}
+          ANYPOINT_ORG_ID: ${{ secrets.ANYPOINT_ORG_ID }}
+          ANYPOINT_ENVIRONMENT: ${{ secrets.ANYPOINT_ENVIRONMENT }}
+          ANYPOINT_TARGET: ${{ secrets.ANYPOINT_TARGET }}
         run: |
           set -euo pipefail
           [[ "$APP_NAME" =~ ^[a-z][a-z0-9-]{1,39}$ ]] || { echo "::error::Use 2-40 lowercase letters, numbers or hyphens; start with a letter."; exit 1; }
           [[ "$PROJECT_PATH" != /* && "$PROJECT_PATH" != *".."* ]] || { echo "::error::Unsafe project_path."; exit 1; }
           for name in ANYPOINT_CLIENT_ID ANYPOINT_CLIENT_SECRET ANYPOINT_ORG_ID ANYPOINT_ENVIRONMENT ANYPOINT_TARGET; do
-            [[ -n "\${!name:-}" ]] || { echo "::error::Missing GitHub Environment secret: $name"; exit 1; }
+            [[ -n "${!name:-}" ]] || { echo "::error::Missing GitHub Environment secret: $name"; exit 1; }
           done
           echo "Deployment explicitly approved. Target: $ANYPOINT_ENVIRONMENT / $ANYPOINT_TARGET"
 
@@ -79,7 +79,7 @@ jobs:
 
       - name: Validate Mule project structure
         env:
-          PROJECT_PATH: \${{ inputs.project_path }}
+          PROJECT_PATH: ${{ inputs.project_path }}
         run: |
           set -euo pipefail
           test -f "$PROJECT_PATH/pom.xml"
@@ -87,21 +87,21 @@ jobs:
           test -d "$PROJECT_PATH/src/main/mule"
 
       - name: Build and test
-        working-directory: \${{ inputs.project_path }}
+        working-directory: ${{ inputs.project_path }}
         run: mvn --batch-mode --no-transfer-progress clean verify
 
       - name: Deploy to CloudHub 2.0
-        working-directory: \${{ inputs.project_path }}
+        working-directory: ${{ inputs.project_path }}
         env:
-          ANYPOINT_CLIENT_ID: \${{ secrets.ANYPOINT_CLIENT_ID }}
-          ANYPOINT_CLIENT_SECRET: \${{ secrets.ANYPOINT_CLIENT_SECRET }}
-          ANYPOINT_ORG_ID: \${{ secrets.ANYPOINT_ORG_ID }}
-          ANYPOINT_ENVIRONMENT: \${{ secrets.ANYPOINT_ENVIRONMENT }}
-          ANYPOINT_TARGET: \${{ secrets.ANYPOINT_TARGET }}
-          APP_NAME: \${{ inputs.application_name }}
-          MULE_VERSION: \${{ inputs.mule_version }}
-          REPLICAS: \${{ inputs.replicas }}
-          VCORES: \${{ inputs.vcores }}
+          ANYPOINT_CLIENT_ID: ${{ secrets.ANYPOINT_CLIENT_ID }}
+          ANYPOINT_CLIENT_SECRET: ${{ secrets.ANYPOINT_CLIENT_SECRET }}
+          ANYPOINT_ORG_ID: ${{ secrets.ANYPOINT_ORG_ID }}
+          ANYPOINT_ENVIRONMENT: ${{ secrets.ANYPOINT_ENVIRONMENT }}
+          ANYPOINT_TARGET: ${{ secrets.ANYPOINT_TARGET }}
+          APP_NAME: ${{ inputs.application_name }}
+          MULE_VERSION: ${{ inputs.mule_version }}
+          REPLICAS: ${{ inputs.replicas }}
+          VCORES: ${{ inputs.vcores }}
         run: |
           set -euo pipefail
           mvn --batch-mode --no-transfer-progress deploy -DmuleDeploy \
@@ -116,11 +116,11 @@ jobs:
       - name: Deployment summary
         if: always()
         env:
-          APP_NAME: \${{ inputs.application_name }}
-          TARGET_ENV: \${{ inputs.environment }}
-          PROJECT_PATH: \${{ inputs.project_path }}
-          JOB_STATUS: \${{ job.status }}
-          RUN_URL: \${{ github.server_url }}/\${{ github.repository }}/actions/runs/\${{ github.run_id }}
+          APP_NAME: ${{ inputs.application_name }}
+          TARGET_ENV: ${{ inputs.environment }}
+          PROJECT_PATH: ${{ inputs.project_path }}
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           {
             echo "## CloudHub 2.0 deployment"
