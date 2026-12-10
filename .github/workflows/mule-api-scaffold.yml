@@ -1,5 +1,4 @@
 name: Create Mule API (No Studio)
-run-name: "Scaffold Mule API ${{ inputs.api_name }}"
 on:
   workflow_dispatch:
     inputs:
