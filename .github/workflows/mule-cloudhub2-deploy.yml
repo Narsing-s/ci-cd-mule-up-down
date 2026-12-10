@@ -1,5 +1,4 @@
 name: MuleSoft CloudHub 2.0 Deploy (Studio-free)
-run-name: "Deploy ${{ inputs.application_name }} to ${{ inputs.environment }}"
 on:
   workflow_dispatch:
     inputs:
