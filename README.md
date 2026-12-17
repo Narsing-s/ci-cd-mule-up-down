@@ -289,6 +289,7 @@ An application is not reported as successful merely because its deployment state
 | Resource | Link |
 |---|---|
 | Studio-free deployment guide | [Create and deploy APIs without Studio](docs/STUDIO-FREE-DEPLOYMENT.md) |
+| Project wiki | [Setup, operations, security, and troubleshooting](https://github.com/Narsing-s/ci-cd-mule-up-down/wiki) |
 | Repository | [Browse source code](https://github.com/Narsing-s/ci-cd-mule-up-down) |
 | Workflow runs | [View GitHub Actions](https://github.com/Narsing-s/ci-cd-mule-up-down/actions) |
 | Issues | [Report a bug or request a feature](https://github.com/Narsing-s/ci-cd-mule-up-down/issues) |
