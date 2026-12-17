@@ -1,16 +1,16 @@
 {
-  "runId": 47856768051,
-  "runNumber": 79,
+  "runId": 50030001979,
+  "runNumber": 85,
   "repository": "Narsing-s/ci-cd-mule-up-down",
   "environment": "dev",
   "requestedEnvironment": "dev",
   "action": "start",
   "scope": "bulk",
   "application": "",
-  "completedAt": "2026-12-08T02:03:45.578895+00:00",
+  "completedAt": "2026-12-17T10:21:29.773046+00:00",
   "summary": {
     "total": 4,
-    "success": 0,
+    "success": 4,
     "skipped": 0,
     "running": 0,
     "stopped": 0,
@@ -21,26 +21,30 @@
     {
       "name": "monthly-bank-satement-generate-api",
       "id": "97b57bfa-4f64-4d0a-8ac9-5ac134e93469",
-      "status": "STARTED/FAILED",
-      "result": "FAILED"
-    },
-    {
-      "name": "dream-bank-sapi",
-      "id": "a292a0e1-d354-4845-bdb9-13bbedac3c91",
-      "status": "STARTED/FAILED",
-      "result": "FAILED"
+      "status": "STARTED",
+      "result": "SUCCESS",
+      "failureReason": ""
     },
     {
       "name": "universal-banking-birthday-wishes",
       "id": "ddb5d1e9-61c0-4b83-8e51-44ed65dc7394",
-      "status": "STARTED/FAILED",
-      "result": "FAILED"
+      "status": "STARTED",
+      "result": "SUCCESS",
+      "failureReason": ""
+    },
+    {
+      "name": "dream-bank-sapi",
+      "id": "a292a0e1-d354-4845-bdb9-13bbedac3c91",
+      "status": "STARTED",
+      "result": "SUCCESS",
+      "failureReason": ""
     },
     {
       "name": "integration-with-ai-api",
       "id": "fab6223a-3d0d-4d5b-8e8e-b87a116bae77",
-      "status": "STARTED/FAILED",
-      "result": "FAILED"
+      "status": "STARTED",
+      "result": "SUCCESS",
+      "failureReason": ""
     }
   ]
 }
